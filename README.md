@@ -43,5 +43,3 @@
 
 ---
 
-## Author
-**Vishal Gaurav** — Data Analytics Case Study (December 2026)
