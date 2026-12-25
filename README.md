@@ -51,11 +51,22 @@ The goal of this project was to clean the raw operational data, model true order
 
 ## 5. Repository Structure
 ```text
-├── README.md                          # Project overview, approach, and executive summary
-├── Zippto_Night_Owl_Report.pdf        # Complete 7-page report (M1–M7 + Bonus analyses)
-├── Google_Bigquery_sql/               # Reproducible BigQuery SQL scripts (M1–M4 + Bonus)
-└── assets/                            # Power BI dashboard preview image
-```
+Zippto/
+├── README.md                              # Project overview, methodology, and executive summary
+├── Zippto_dashboard.pbix                  # Power BI Desktop source file (root copy)
+├── Google Bigquery_sql/                   # Reproducible BigQuery SQL scripts
+│   ├── Delivered_Orders                   # Master cleaned & IST-normalized delivered orders view
+│   ├── Night_store_cost                   # Fixed overnight store cost table (56 nights × 16 stores)
+│   ├── M1 Data Quality                    # Deduplication, UTC→IST, city standardization & audit queries
+│   ├── M2 Unit Economics                  # Contribution margin build-up by hour band, city & store
+│   ├── M3 Q1-Q12                          # Verified queries for all 12 business questions
+│   ├── M4 Experiment Readout              # SRM, balance checks, treatment effects & novelty decay
+│   └── Bonus Queries                      # Daytime halo test & W17–W20 demand forecast
+├── Power_BI Dashboard/                    # Power BI assets
+│   ├── Dashboard Image.png                # Static dashboard preview image
+│   └── Zippto_dashboard.pbix              # Power BI Desktop source file
+└── Zippto Night Owl Report/               # Final executive report
+    └── Zippto Night Owl Report.pdf        # Complete 7-page post-launch report (M1–M7 + Bonus)
 
 ---
 
