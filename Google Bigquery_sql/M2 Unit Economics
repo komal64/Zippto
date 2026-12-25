@@ -1,1 +1,27 @@
 
+-- M2: Unit Economics Waterfall: Per-order margin build-up by hour band and city (since launch)
+-- ============================================================================
+
+WITH night_stores AS (
+    SELECT city, COUNT(*) AS n_stores
+    FROM `my-first-project-518603.Zippto.Stores`
+    WHERE night_enabled = TRUE
+    GROUP BY city
+)
+SELECT
+    d.hour_band,
+    d.city_clean,
+    COUNT(*) AS orders,
+    ROUND(AVG(d.gmv), 2) AS avg_gmv,
+    ROUND(AVG(d.discount), 2) AS avg_discount,
+    ROUND(AVG(d.net_revenue), 2) AS avg_net_rev,
+    ROUND(AVG(d.rider_cost_per_order), 2) AS avg_rider_cost,
+    7.00 AS packaging_cost,
+    ROUND(IF(d.hour_band = 'Night (00-04)', (s.n_stores * 56 * 2300) / COUNT(*), 0), 2) AS store_cost_per_order,
+    ROUND((SUM(d.cm_before_store) - IF(d.hour_band = 'Night (00-04)', s.n_stores * 56 * 2300, 0)) / COUNT(*), 2) AS cm_per_order
+FROM `my-first-project-518603.Zippto.Delivered_Orders` d
+JOIN night_stores s ON d.city_clean = s.city
+WHERE d.since_launch = TRUE
+GROUP BY d.hour_band, d.city_clean, s.n_stores
+ORDER BY d.hour_band, cm_per_order;
+
