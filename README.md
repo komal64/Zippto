@@ -3,7 +3,7 @@
 An end-to-end data analytics investigation into **Zippto's** midnight-to-4 AM grocery delivery launch (**Night Owl**), built using **Google Cloud BigQuery (SQL)** and **Microsoft Power BI**.
 
 ### Quick Links
-- **Full 7-Page Executive Report (PDF):** [Zippto_Night_Owl_Report.pdf](./Zippto_Night_Owl_Report.pdf)
+- **Full 7-Page Executive Report (PDF):** [Zippto_Night_Owl_Report.pdf](https://drive.google.com/open?id=14ay55GyvooI2LAMPjSudsR3orwIlimvB)
 - **Live Dashboard (Power BI):** [View Power BI Dashboard](https://app.powerbi.com/view?r=eyJrIjoiNmE2ZmFkYWYtYzZhZC00ZWIwLTgxOTUtYjVlYmFlY2RjMTEwIiwidCI6Ijg3ZmM5NjI5LWE2MzYtNGMwMy1hYmU5LWE3NmNkMGFiZWI1OSJ9)
 - **BigQuery SQL Scripts:** [/sql](./sql)
 
