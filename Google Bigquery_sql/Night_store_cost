@@ -1,1 +1,14 @@
 
+--Night Store Cost
+
+CREATE OR REPLACE TABLE `my-first-project-518603.Zippto.Night_store_cost` AS
+SELECT
+  s.store_id,
+  s.city AS city_clean,
+  d AS date_ist,
+  CAST(FLOOR(DATE_DIFF(d, DATE '2026-08-03', DAY) / 7) + 1 AS INT64) AS week_num,
+  'Night (00-04)' AS hour_band,
+  2300.0 AS night_store_cost
+FROM `my-first-project-518603.Zippto.Stores` s
+CROSS JOIN UNNEST(GENERATE_DATE_ARRAY(DATE '2026-09-28', DATE '2026-11-22')) AS d
+WHERE s.night_enabled = TRUE;
