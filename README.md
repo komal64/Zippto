@@ -62,6 +62,50 @@ The goal of this project was to clean the raw operational data, model true order
 ## 6. A Note on Using AI
 AI was used as a productivity assistant to speed up SQL boilerplate (deduplication, timezone conversion, and statistical test queries), draft Power BI DAX logic, and polish the report structure. Every metric was independently cross-verified across BigQuery, Power BI, and the raw dataset. Along the way, direct SQL reconciliation caught and fixed real AI errors—including an omitted group of internal test orders in the cleaning funnel, an assumed date format that didn't exist in the raw data, and a transposed weekly control count in the novelty table.
 
+
+## How to Reproduce the SQL Analysis (BigQuery & Other SQL Tools)
+
+If you want to run or adapt the queries in [`Google Bigquery_sql`](./Google%20Bigquery_sql), follow the environment structure and step-by-step setup below.
+
+### A. My BigQuery Environment Structure
+
+All SQL queries were developed and tested in **Google Cloud BigQuery (Standard SQL)** using a single dataset named `Zippto`:
+
+```text
+<your-gcp-project-id>
+└── Zippto (Dataset)
+    ├── Raw Tables (Uploaded from CSV / JSON)
+    │   ├── Orders                  # Raw 16-week order log (340,249 rows)
+    │   ├── Users                   # User-level A/B experiment assignment (42,000 users)
+    │   ├── Stores                  # Store master & night-enabled flags (16 night stores)
+    │   └── Cost_Rider_By_Hour      # Hourly rider payout schedule (Day Peak, Shoulder, Night)
+    └── Derived Views / Tables (Created by SQL scripts)
+        ├── Delivered_Orders        # Cleaned, deduplicated, IST-normalized delivered orders (316,981 rows)
+        └── Night_store_cost        # Store-night fixed overhead table (₹2,300/store/night × 56 nights)
+```
+
+### B. Step-by-Step Setup in Google Cloud BigQuery
+
+1. **Open BigQuery:** Go to the [Google Cloud Console](https://console.cloud.google.com/bigquery) and create or select a project (the **BigQuery Sandbox** is free and requires no credit card).
+2. **Create the Dataset:** Click the three dots next to your project ID → **Create dataset** → name it `Zippto` → choose your preferred region (e.g., `asia-south1` / Mumbai) → **Create**.
+3. **Upload the Raw Files:** Click the three dots next to `Zippto` → **Create table** → set **Source** to **Upload (CSV)** and enable **Auto detect** schema for each raw file (`Orders`, `Users`, `Stores`, `Cost_Rider_By_Hour`).
+4. **Run the Cleaning Script First:** Open the cleaning script from [`Google Bigquery_sql`](./Google%20Bigquery_sql) in a new BigQuery query tab, replace the project/dataset prefix with your own (e.g., `` `your-project.Zippto.Orders` ``), and run it to create the `Delivered_Orders` view.
+5. **Create the Fixed Store Cost Table:** Run the `Night_store_cost` script so fixed overnight store costs are allocated across all active store-nights (including any zero-order nights).
+6. **Run Downstream Analysis Queries:** Execute the Unit Economics (M2), Business Questions (M3), Experiment Readout (M4), and Bonus scripts in any order—they all query directly from `Delivered_Orders` and `Night_store_cost`.
+
+### C. Running These Queries in Other SQL Software (PostgreSQL, MySQL, DuckDB, Snowflake)
+
+The core logic (CTEs, window functions, joins, and aggregations) is standard ANSI SQL, so it transfers easily to other SQL engines. If you run the scripts outside BigQuery, adjust these four dialect-specific items:
+
+| Feature | BigQuery Syntax (Used Here) | Equivalent in PostgreSQL / DuckDB / MySQL |
+| :--- | :--- | :--- |
+| **Table Identifiers** | Backticks: `` `project.Zippto.Orders` `` | Double quotes (`"Orders"`) in Postgres/DuckDB, or plain `Orders` in MySQL |
+| **Timezone Conversion** | `DATETIME(TIMESTAMP(created_at), 'Asia/Kolkata')` | **Postgres/DuckDB:** `created_at::timestamptz AT TIME ZONE 'Asia/Kolkata'`<br>**MySQL:** `CONVERT_TZ(created_at, '+00:00', '+05:30')` |
+| **Safe Division** | `SAFE_DIVIDE(a, b)` | `a / NULLIF(b, 0)` *(works across Postgres, MySQL, DuckDB, Snowflake)* |
+| **String Cleanup** | `REPLACE(order_id, '-R', '')` | Same (`REPLACE`) across all major SQL dialects |
+
+> **Tip for local runs:** **DuckDB** is the fastest zero-setup alternative—you can query the raw CSV files directly from your laptop without uploading them to a cloud warehouse.
+
 ---
 
 ## Author
