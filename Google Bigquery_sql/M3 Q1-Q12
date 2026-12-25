@@ -1,1 +1,136 @@
 
+-- Q1: Delivered orders after cleaning (all 16 weeks)
+SELECT COUNT(*) AS q1_delivered_orders
+FROM `my-first-project-518603.Zippto.Delivered_Orders`;
+
+-- Q2: Net GMV by city since launch, ranked
+SELECT
+    city_clean,
+    ROUND(SUM(net_gmv), 2) AS net_gmv_inr,
+    RANK() OVER (ORDER BY SUM(net_gmv) DESC) AS city_rank
+FROM `my-first-project-518603.Zippto.Delivered_Orders`
+WHERE since_launch = TRUE
+GROUP BY city_clean
+ORDER BY net_gmv_inr DESC;
+
+-- Q3: Share of orders since launch that are night orders (%)
+SELECT
+    ROUND(100.0 * COUNTIF(is_night) / COUNT(*), 2) AS q3_night_share_pct
+FROM `my-first-project-518603.Zippto.Delivered_Orders`
+WHERE since_launch = TRUE;
+
+-- Q4: AOV (GMV) of night and day orders since launch
+SELECT
+    IF(is_night, 'Night', 'Day') AS period,
+    ROUND(AVG(gmv), 2) AS aov_gmv_inr
+FROM `my-first-project-518603.Zippto.Delivered_Orders`
+WHERE since_launch = TRUE
+GROUP BY is_night;
+
+-- Q5: On-time % for night and day orders since launch
+SELECT
+    IF(is_night, 'Night', 'Day') AS period,
+    ROUND(100.0 * AVG(IF(delivered_minutes <= promised_minutes, 1.0, 0.0)), 2) AS on_time_pct
+FROM `my-first-project-518603.Zippto.Delivered_Orders`
+WHERE since_launch = TRUE
+GROUP BY is_night;
+
+-- Q6: Contribution margin per order (Night vs Day since launch)
+WITH night_cost AS (
+    SELECT COUNT(*) * 56 * 2300.0 AS total_night_store_cost
+    FROM `my-first-project-518603.Zippto.Stores`
+    WHERE night_enabled = TRUE
+)
+SELECT
+    IF(d.is_night, 'Night', 'Day') AS period,
+    ROUND(
+        (SUM(d.cm_before_store) - IF(d.is_night, MAX(nc.total_night_store_cost), 0.0))
+        / COUNT(*),
+        2
+    ) AS cm_per_order_inr
+FROM `my-first-project-518603.Zippto.Delivered_Orders` d
+CROSS JOIN night_cost nc
+WHERE d.since_launch = TRUE
+GROUP BY d.is_night;
+
+-- Q7: City with the most negative contribution margin per night order
+WITH city_night_stores AS (
+    SELECT city, COUNT(*) AS n_night_stores
+    FROM `my-first-project-518603.Zippto.Stores`
+    WHERE night_enabled = TRUE
+    GROUP BY city
+)
+SELECT
+    d.city_clean,
+    COUNT(*) AS night_orders,
+    ROUND((SUM(d.cm_before_store) - (c.n_night_stores * 56 * 2300.0)) / COUNT(*), 2) AS cm_per_night_order_inr
+FROM `my-first-project-518603.Zippto.Delivered_Orders` d
+JOIN city_night_stores c
+    ON d.city_clean = c.city
+WHERE d.since_launch = TRUE
+  AND d.is_night = TRUE
+GROUP BY d.city_clean, c.n_night_stores
+ORDER BY cm_per_night_order_inr ASC;
+
+-- Q8: Night repeat rate (% of night customers with >= 2 night orders)
+WITH cust_nights AS (
+    SELECT customer_id, COUNT(*) AS night_orders
+    FROM `my-first-project-518603.Zippto.Delivered_Orders`
+    WHERE since_launch = TRUE
+      AND is_night = TRUE
+    GROUP BY customer_id
+)
+SELECT
+    ROUND(100.0 * COUNTIF(night_orders >= 2) / COUNT(*), 2) AS q8_night_repeat_rate_pct
+FROM cust_nights;
+
+-- Q9: Refund rate (refunded GMV as % of GMV) for night and day
+SELECT
+    IF(is_night, 'Night', 'Day') AS period,
+    ROUND(100.0 * SUM(refund_gmv) / SUM(gmv), 2) AS refund_rate_pct
+FROM `my-first-project-518603.Zippto.Delivered_Orders`
+WHERE since_launch = TRUE
+GROUP BY is_night;
+
+-- Q10: Duplicate order rows removed
+SELECT COUNT(*) - COUNT(DISTINCT order_id) AS q10_duplicate_rows_removed
+FROM `my-first-project-518603.Zippto.Orders`;
+
+-- Q11: Raw rows with timestamps in UTC
+SELECT COUNT(*) AS q11_raw_utc_rows
+FROM `my-first-project-518603.Zippto.Orders`
+WHERE ENDS_WITH(TRIM(created_at), 'Z');
+
+-- Q12: Experiment — night orders per assigned user & % lift
+WITH user_night_orders AS (
+    SELECT customer_id, COUNT(*) AS night_orders
+    FROM `my-first-project-518603.Zippto.Delivered_Orders`
+    WHERE since_launch = TRUE
+      AND is_night = TRUE
+    GROUP BY customer_id
+),
+group_stats AS (
+    SELECT
+        e.experiment_group,
+        COUNT(*) AS assigned_users,
+        SUM(COALESCE(u.night_orders, 0)) AS total_night_orders,
+        AVG(COALESCE(u.night_orders, 0) * 1.0) AS orders_per_user
+    FROM `my-first-project-518603.Zippto.experiment_assignment` e
+    LEFT JOIN user_night_orders u
+        ON e.customer_id = u.customer_id
+    GROUP BY e.experiment_group
+)
+SELECT
+    experiment_group,
+    assigned_users,
+    total_night_orders,
+    ROUND(orders_per_user, 4) AS orders_per_user,
+    ROUND(
+        100.0 * (
+            MAX(IF(experiment_group = 'free_delivery', orders_per_user, NULL)) OVER ()
+            - MAX(IF(experiment_group = 'control', orders_per_user, NULL)) OVER ()
+        ) / MAX(IF(experiment_group = 'control', orders_per_user, NULL)) OVER (),
+        2
+    ) AS pct_lift_free_vs_control
+FROM group_stats;
+
