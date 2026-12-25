@@ -3,7 +3,7 @@
 An end-to-end data analytics investigation into **Zippto's** midnight-to-4 AM grocery delivery launch (**Night Owl**), built using **Google Cloud BigQuery (SQL)** and **Microsoft Power BI**.
 
 ### Quick Links
-- **Full 7-Page Executive Report (PDF):** [Zippto_Night_Owl_Report.pdf](https://drive.google.com/open?id=14ay55GyvooI2LAMPjSudsR3orwIlimvB)
+- **Full 7-Page Executive Report (PDF):** [Zippto_Night_Owl_Report.pdf](https://drive.google.com/open?id=1mJ9lkAkadA0-x29a0OcAkFZK4j9A_L0d)
 - **Live Dashboard (Power BI):** [View Power BI Dashboard](https://app.powerbi.com/view?r=eyJrIjoiNmE2ZmFkYWYtYzZhZC00ZWIwLTgxOTUtYjVlYmFlY2RjMTEwIiwidCI6Ijg3ZmM5NjI5LWE2MzYtNGMwMy1hYmU5LWE3NmNkMGFiZWI1OSJ9)
 - **BigQuery SQL Scripts:** [Google_Bigquery_SQL](./Google%20Bigquery_sql)
 
@@ -26,7 +26,7 @@ The goal of this project was to clean the raw operational data, model true order
 ---
 
 ## 3. Key Analytical Findings (Summary)
-*(All detailed tables, SQL verification notes, and exact figures are documented in the [PDF Report](https://drive.google.com/open?id=14ay55GyvooI2LAMPjSudsR3orwIlimvB)*
+*(All detailed tables, SQL verification notes, and exact figures are documented in the [Analysis PDF Report](https://drive.google.com/open?id=1mJ9lkAkadA0-x29a0OcAkFZK4j9A_L0d)*
 
 * **Why Data Cleaning Mattered:** The biggest hidden trap was mixed UTC and IST timestamps from legacy POS systems. Leaving UTC unfixed shifts midnight orders into the prior evening and pulls early-morning orders into the night window—completely distorting night volume, rider costs, and experiment results.
 * **Unit Economics Reality:** Night orders are currently unprofitable across every city. Smaller midnight baskets, higher overnight rider payouts, and fixed dark-store overhead combine to push night margins deeply negative. However, losses are heavily concentrated in **Hyderabad and Gurugram**, where low nightly order density cannot absorb fixed store costs, while **Bengaluru and Mumbai** are much closer to break-even.
