@@ -26,7 +26,7 @@ The goal of this project was to clean the raw operational data, model true order
 ---
 
 ## 3. Key Analytical Findings (Summary)
-*(All detailed tables, SQL verification notes, and exact figures are documented in the [PDF Report](./Zippto_Night_Owl_Report.pdf).)*
+*(All detailed tables, SQL verification notes, and exact figures are documented in the [PDF Report](https://drive.google.com/open?id=14ay55GyvooI2LAMPjSudsR3orwIlimvB)*
 
 * **Why Data Cleaning Mattered:** The biggest hidden trap was mixed UTC and IST timestamps from legacy POS systems. Leaving UTC unfixed shifts midnight orders into the prior evening and pulls early-morning orders into the night window—completely distorting night volume, rider costs, and experiment results.
 * **Unit Economics Reality:** Night orders are currently unprofitable across every city. Smaller midnight baskets, higher overnight rider payouts, and fixed dark-store overhead combine to push night margins deeply negative. However, losses are heavily concentrated in **Hyderabad and Gurugram**, where low nightly order density cannot absorb fixed store costs, while **Bengaluru and Mumbai** are much closer to break-even.
