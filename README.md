@@ -1,4 +1,4 @@
-# Zippto Night Owl — Post-Launch Analytics & CFO Decision Case Study
+# Zippto Night Owl — are late-night orders making or loosing money ?
 
 An end-to-end data analytics investigation into **Zippto's** midnight-to-4 AM grocery delivery launch (**Night Owl**), built using **Google Cloud BigQuery (SQL)** and **Microsoft Power BI**.
 
@@ -36,7 +36,7 @@ The goal of this project was to clean the raw operational data, model true order
 ---
 
 ## 4. Final Verdict & CFO Recommendations
-Shutting down Night Owl everywhere would be an overcorrection, but continuing the current subsidy is unsustainable. The recommended path is **selective continuation with fee restoration**:
+**The Verdict:** The CFO is right about the cash burn, and Growth's habit hypothesis does not hold up—**but shutting down Night Owl everywhere would be an overcorrection.** The right move is **selective continuation with fee restoration**:
 
 1. **End Blanket Free Night Delivery Immediately:** Reinstate the standard delivery fee to sharply lower each dark store's nightly break-even threshold without sacrificing long-term demand.
 2. **Continue Operations in Bengaluru & Mumbai:** With the delivery fee restored, high-density stores in Bengaluru flip profitable and Mumbai sits right on the edge of break-even, turning the combined operation cash-positive.
