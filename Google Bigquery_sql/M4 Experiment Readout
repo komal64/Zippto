@@ -1,1 +1,76 @@
 
+-- M4A: Randomization & Pre-Launch Balance Check (Weeks 1–8)
+WITH pre_launch AS (
+    SELECT customer_id, COUNT(*) AS pre_orders
+    FROM `my-first-project-518603.Zippto.Delivered_Orders`
+    WHERE since_launch = FALSE
+    GROUP BY customer_id
+)
+SELECT
+    e.experiment_group,
+    COUNT(*) AS assigned_users,
+    ROUND(AVG(COALESCE(p.pre_orders, 0)), 4) AS avg_pre_orders
+FROM `my-first-project-518603.Zippto.experiment_assignment` e
+LEFT JOIN pre_launch p ON e.customer_id = p.customer_id
+GROUP BY e.experiment_group;
+
+-- M4B: Conversion, Frequency & Margin per User (with ±95% CI margin of error)
+WITH user_night AS (
+    SELECT
+        customer_id,
+        COUNT(*) AS night_orders,
+        SUM(cm_before_store) AS night_cm
+    FROM `my-first-project-518603.Zippto.Delivered_Orders`
+    WHERE since_launch = TRUE AND is_night = TRUE
+    GROUP BY customer_id
+),
+all_users AS (
+    SELECT
+        e.experiment_group,
+        IF(COALESCE(u.night_orders, 0) > 0, 1.0, 0.0) AS converted,
+        COALESCE(u.night_orders, 0) AS night_orders,
+        COALESCE(u.night_cm, 0.0) AS night_cm
+    FROM `my-first-project-518603.Zippto.experiment_assignment` e
+    LEFT JOIN user_night u ON e.customer_id = u.customer_id
+)
+SELECT
+    experiment_group,
+    COUNT(*) AS users,
+    ROUND(100 * AVG(converted), 2) AS conversion_pct,
+    ROUND(100 * 1.96 * STDDEV(converted) / SQRT(COUNT(*)), 2) AS conversion_ci_plus_minus,
+    ROUND(AVG(night_orders), 4) AS orders_per_user,
+    ROUND(1.96 * STDDEV(night_orders) / SQRT(COUNT(*)), 4) AS orders_ci_plus_minus,
+    ROUND(AVG(night_cm), 2) AS margin_per_user,
+    ROUND(1.96 * STDDEV(night_cm) / SQRT(COUNT(*)), 2) AS margin_ci_plus_minus
+FROM all_users
+GROUP BY experiment_group;
+
+
+-- M4C: Night AOV by Experiment Group (with ±95% CI margin of error)
+SELECT
+    e.experiment_group,
+    COUNT(*) AS night_orders,
+    ROUND(AVG(d.gmv), 2) AS night_aov,
+    ROUND(1.96 * STDDEV(d.gmv) / SQRT(COUNT(*)), 2) AS aov_ci_plus_minus
+FROM `my-first-project-518603.Zippto.Delivered_Orders` d
+JOIN `my-first-project-518603.Zippto.experiment_assignment` e ON d.customer_id = e.customer_id
+WHERE d.since_launch = TRUE AND d.is_night = TRUE
+GROUP BY e.experiment_group;
+
+
+-- M4D: Weekly Novelty Decay (Night Orders Only, Weeks 9–16)
+SELECT
+    CAST(FLOOR(DATE_DIFF(d.date_ist, DATE '2026-08-03', DAY) / 7) + 1 AS INT64) AS week_num,
+    COUNTIF(e.experiment_group = 'control') AS control_orders,
+    COUNTIF(e.experiment_group = 'free_delivery') AS free_orders,
+    ROUND(100.0 * SAFE_DIVIDE(
+        COUNTIF(e.experiment_group = 'free_delivery') - COUNTIF(e.experiment_group = 'control'),
+        COUNTIF(e.experiment_group = 'control')
+    ), 2) AS lift_pct
+FROM `my-first-project-518603.Zippto.Delivered_Orders` d
+JOIN `my-first-project-518603.Zippto.experiment_assignment` e ON d.customer_id = e.customer_id
+WHERE d.since_launch = TRUE AND d.is_night = TRUE
+GROUP BY week_num
+ORDER BY week_num;
+
+
