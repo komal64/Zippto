@@ -1,1 +1,49 @@
+-- Bonus 1. Daytime Halo Effect (Do Night Users Order More During the Day?)
+-- ============================================================================
 
+-- Compare pre- vs. post-launch daytime orders for Night Users vs. Day-Only Users
+WITH user_orders AS (
+    SELECT
+        customer_id,
+        COUNTIF(since_launch = TRUE  AND is_night = TRUE)  AS post_night_orders,
+        COUNTIF(since_launch = FALSE AND is_night = FALSE) AS pre_day_orders,
+        COUNTIF(since_launch = TRUE  AND is_night = FALSE) AS post_day_orders
+    FROM `my-first-project-518603.Zippto.Delivered_Orders`
+    GROUP BY customer_id
+)
+SELECT
+    IF(post_night_orders > 0, 'Night User', 'Day-Only User') AS user_type,
+    COUNT(*) AS users,
+    ROUND(AVG(pre_day_orders), 2) AS avg_pre_day_orders,
+    ROUND(AVG(post_day_orders), 2) AS avg_post_day_orders,
+    ROUND(AVG(post_day_orders - pre_day_orders), 2) AS change_in_day_orders
+FROM user_orders
+GROUP BY user_type;
+
+
+
+-- Bonus 2. 4-Week Night Demand Forecast (Weeks 17–20)
+-- ============================================================================
+
+-- Simple linear trend forecast for Weeks 17–20 (+ conservative -10% after fee returns)
+WITH weekly AS (
+    SELECT
+        CAST(FLOOR(DATE_DIFF(date_ist, DATE '2026-08-03', DAY) / 7) + 1 AS INT64) AS week_num,
+        COUNT(*) AS night_orders
+    FROM `my-first-project-518603.Zippto.Delivered_Orders`
+    WHERE since_launch = TRUE AND is_night = TRUE
+    GROUP BY week_num
+),
+trend AS (
+    SELECT
+        AVG(week_num) AS avg_w,
+        AVG(night_orders) AS avg_orders,
+        SAFE_DIVIDE(COVAR_SAMP(week_num, night_orders), VAR_SAMP(week_num)) AS weekly_slope
+    FROM weekly
+)
+SELECT
+    w AS forecast_week,
+    ROUND(avg_orders + weekly_slope * (w - avg_w), 0) AS baseline_forecast,
+    ROUND((avg_orders + weekly_slope * (w - avg_w)) * 0.90, 0) AS after_fee_reinstatement
+FROM trend, UNNEST([17, 18, 19, 20]) AS w
+ORDER BY forecast_week;
