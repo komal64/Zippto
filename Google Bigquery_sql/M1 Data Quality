@@ -1,1 +1,25 @@
 
+--- M1. Data Quality Audit
+-- ============================================================================
+
+-- M1A: Raw rows, duplicates, and UTC timestamps
+SELECT
+    COUNT(*) AS raw_rows,
+    COUNT(*) - COUNT(DISTINCT order_id) AS duplicates_removed,
+    COUNTIF(ENDS_WITH(TRIM(created_at), 'Z')) AS utc_rows
+FROM `my-first-project-518603.Zippto.Orders`;
+
+
+-- M1B: Breakdown of remaining issues after removing duplicates
+WITH unique_orders AS (
+    SELECT *
+    FROM `my-first-project-518603.Zippto.Orders`
+    QUALIFY ROW_NUMBER() OVER (PARTITION BY order_id ORDER BY created_at) = 1
+)
+SELECT
+    COUNTIF(is_test = TRUE) AS test_orders,
+    COUNTIF(is_test = FALSE AND TRIM(city) NOT IN ('Bengaluru', 'Mumbai', 'Gurugram', 'Hyderabad')) AS messy_city_names,
+    COUNTIF(is_test = FALSE AND status = 'REFUNDED') AS refund_rows,
+    COUNTIF(is_test = FALSE AND status = 'CANCELLED') AS cancelled_rows,
+    COUNTIF(is_test = FALSE AND status = 'DELIVERED') AS clean_delivered_orders
+FROM unique_orders;
