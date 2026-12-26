@@ -70,9 +70,9 @@ Zippto/
 
 ---
 
+```
 ## 6. A Note on Using AI
 AI was used as a productivity assistant to speed up SQL boilerplate (deduplication, timezone conversion, and statistical test queries), draft Power BI DAX logic, and polish the report structure. Every metric was independently cross-verified across BigQuery, Power BI, and the raw dataset. Along the way, direct SQL reconciliation caught and fixed real AI errors—including an omitted group of internal test orders in the cleaning funnel, an assumed date format that didn't exist in the raw data, and a transposed weekly control count in the novelty table.
-
 
 ## How to Reproduce the SQL Analysis (BigQuery & Other SQL Tools)
 
@@ -94,7 +94,6 @@ All SQL queries were developed and tested in **Google Cloud BigQuery (Standard S
         ├── Delivered_Orders        # Cleaned, deduplicated, IST-normalized delivered orders (316,981 rows)
         └── Night_store_cost        # Store-night fixed overhead table (₹2,300/store/night × 56 nights)
 ```
-
 ### B. Step-by-Step Setup in Google Cloud BigQuery
 
 1. **Open BigQuery:** Go to the [Google Cloud Console](https://console.cloud.google.com/bigquery) and create or select a project (the **BigQuery Sandbox** is free and requires no credit card).
