@@ -68,8 +68,6 @@ Zippto/
 └── Zippto Night Owl Report/               # Final executive report
     └── Zippto Night Owl Report.pdf        # Complete 7-page post-launch report (M1–M7 + Bonus)
 
----
-
 ```
 ## 6. A Note on Using AI
 AI was used as a productivity assistant to speed up SQL boilerplate (deduplication, timezone conversion, and statistical test queries), draft Power BI DAX logic, and polish the report structure. Every metric was independently cross-verified across BigQuery, Power BI, and the raw dataset. Along the way, direct SQL reconciliation caught and fixed real AI errors—including an omitted group of internal test orders in the cleaning funnel, an assumed date format that didn't exist in the raw data, and a transposed weekly control count in the novelty table.
